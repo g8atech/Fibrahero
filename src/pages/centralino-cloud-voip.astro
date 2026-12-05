@@ -9,7 +9,9 @@ import FiberCanvas from '../components/FiberCanvas.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { SERVIZI, euro, NOTA_PREZZI } from '../data/servizi';
 import { SITE, waLink } from '../data/site';
-import { AI_NOME, GRUPPI, VIAGGIO, AI_FUNZIONI, AI_CASI, AI_MODI, CONFRONTO, FAQ_CENTRALINO } from '../data/centralino';
+import Ticker from '../components/Ticker.astro';
+import Scena from '../components/CentralinoScena.astro';
+import { AI_NOME, GRUPPI, AI_FUNZIONI, AI_CASI, AI_MODI, CONFRONTO, FAQ_CENTRALINO, GIORNATA, ROTAZIONE } from '../data/centralino';
 
 const s = SERVIZI.find((x) => x.slug === 'centralino-cloud-voip')!;
 const others = SERVIZI.filter((o) => o.slug !== s.slug);
@@ -46,7 +48,8 @@ const faqSchema = {
       <div>
         <Breadcrumbs items={[{ name: 'Servizi', href: '/servizi' }, { name: s.name, href: `/${s.slug}` }]} />
         <span class="sv__icon"><Icon name="voip" size={34} /></span>
-        <h1>{s.title}</h1>
+        <h1 class="cx-h1"><span class="cx-eyebrow">{s.title}</span> Non perdi più <span class="cx-grad">una chiamata.</span></h1>
+        <p class="cx-rot" aria-hidden="true"><span>Rispondi</span> <span class="cx-rot__win"><span class="cx-rot__list">{[...ROTAZIONE, ROTAZIONE[0]].map((w) => <span>{w}</span>)}</span></span></p>
         {s.priceFrom != null && <p class="cx-price"><span>da <strong>{euro(s.priceFrom)}</strong> al mese</span> <small>IVA esclusa · <a href="/prezzi">tutti i prezzi</a></small></p>}
         <p class="lead">{s.intro}</p>
         <ul class="cx-pills">
@@ -62,7 +65,18 @@ const faqSchema = {
       </div>
 
       <!-- Schermata dimostrativa: chiamata in arrivo -->
-      <aside class="phone" aria-label="Esempio: chiamata in arrivo sull'app del centralino">
+      <aside class="stage" aria-label="Esempio: chiamata in arrivo sull'app del centralino">
+        <div class="orb" aria-hidden="true">
+          <div class="orb__ring orb__ring--1"></div>
+          <div class="orb__ring orb__ring--2"></div>
+          <div class="orb__glow"></div>
+          <span class="chip chip--1"><Icon name="mobile" size={16} /> App sul cellulare</span>
+          <span class="chip chip--2"><Icon name="pc" size={16} /> Chiamate dal PC</span>
+          <span class="chip chip--3"><Icon name="whatsapp" size={16} /> WhatsApp</span>
+          <span class="chip chip--4"><Icon name="sedi" size={16} /> Più sedi</span>
+          <span class="chip chip--ai"><Icon name="bot" size={16} /> Risponde l'AI</span>
+        </div>
+        <div class="phone">
         <div class="phone__top"><span>Linea principale</span><span class="phone__live">In arrivo</span></div>
         <div class="phone__caller">
           <span class="phone__avatar" aria-hidden="true">SB<i></i><i></i></span>
@@ -86,6 +100,7 @@ const faqSchema = {
           <span class="phone__chip">AI</span>
           <p><b>{AI_NOME} · 21:14</b> Rossi Srl ha spostato l'appuntamento a giovedì alle 10. Conferma inviata su WhatsApp.</p>
         </div>
+        </div>
       </aside>
     </div>
   </section>
@@ -99,20 +114,72 @@ const faqSchema = {
     </div>
   </section>
 
-  <!-- IL VIAGGIO DI UNA CHIAMATA -->
-  <section class="section section--paper" data-reveal>
+  <Ticker items={GRUPPI.flatMap((g) => g.items.map((f) => f.t)).concat(AI_NOME + ' risponde al telefono')} />
+
+  <!-- UNA GIORNATA CON IL CENTRALINO -->
+  <section class="day" data-reveal aria-labelledby="day-h">
     <div class="wrap">
-      <h2>Il viaggio di <span class="accent">una chiamata</span></h2>
-      <p class="lead">Dal momento in cui il cliente compone il numero a quando qualcuno gli risponde. Niente squilli a vuoto, niente "richiami più tardi".</p>
-      <ol class="trip" data-in>
-        {VIAGGIO.map((v, n) => (
-          <li style={`--i:${n}`}>
-            <span class="trip__n">{n + 1}</span>
-            <h3>{v.t}</h3>
-            <p>{v.d}</p>
-          </li>
-        ))}
-      </ol>
+      <p class="day__k">Come funziona, davvero</p>
+      <h2 id="day-h">Una giornata con il <span class="accent">centralino cloud</span></h2>
+      <p class="lead">Scorri e segui una giornata normale in ufficio. Ogni momento, quello che fa il centralino per te.</p>
+      <div class="day__grid">
+        <ol class="day__steps">
+          {GIORNATA.map((g, n) => (
+            <li class="day__step" data-step={n}>
+              <span class="day__time">{g.ora}</span>
+              <h3>{g.t}</h3>
+              <p>{g.d}</p>
+              <div class="day__mini"><Scena scena={g.scena} /></div>
+            </li>
+          ))}
+        </ol>
+        <div class="day__stage" aria-hidden="true">
+          <div class="day__device">
+            <div class="day__bar"><span class="day__clock">08:30</span><span class="day__dots"><i></i><i></i><i></i></span></div>
+            <div class="day__screens">
+              {GIORNATA.map((g, n) => <div class:list={['day__screen', { 'is-on': n === 0 }]} data-screen={n}><Scena scena={g.scena} /></div>)}
+            </div>
+          </div>
+          <div class="day__prog">{GIORNATA.map((g, n) => <span class:list={[{ 'is-on': n === 0 }]} data-prog={n}>{g.ora}</span>)}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCOLATORE CHIAMATE PERSE -->
+  <section class="calc" data-reveal aria-labelledby="calc-h">
+    <div class="wrap calc__row">
+      <div>
+        <p class="day__k day__k--light">Fai il conto</p>
+        <h2 id="calc-h">Quanto ti costano le <span class="cx-grad">chiamate perse?</span></h2>
+        <p class="calc__lead">Chi chiama e non trova risposta spesso non richiama: chiama il concorrente. Muovi i cursori con i numeri della tua azienda.</p>
+        <div class="calc__in">
+          <label>Chiamate in entrata al giorno <output data-o="calls">40</output>
+            <input type="range" min="5" max="300" step="5" value="40" data-i="calls" /></label>
+          <label>Chiamate senza risposta <output data-o="miss">15%</output>
+            <input type="range" min="2" max="40" step="1" value="15" data-i="miss" /></label>
+          <label>Di questi, quanti vanno dal concorrente <output data-o="lost">30%</output>
+            <input type="range" min="5" max="80" step="5" value="30" data-i="lost" /></label>
+          <label>Valore medio di un cliente o di un lavoro <output data-o="value">300 €</output>
+            <input type="range" min="50" max="5000" step="50" value="300" data-i="value" /></label>
+        </div>
+      </div>
+      <div class="calc__out" aria-live="polite">
+        <div class="calc__card">
+          <span class="calc__lbl">Chiamate perse ogni mese</span>
+          <strong data-r="missed">132</strong>
+        </div>
+        <div class="calc__card">
+          <span class="calc__lbl">Potenziali clienti persi</span>
+          <strong data-r="clients">40</strong>
+        </div>
+        <div class="calc__card calc__card--big">
+          <span class="calc__lbl">Valore che rischi di perdere ogni mese</span>
+          <strong data-r="money">11.880 €</strong>
+          <small>Stima su 22 giorni lavorativi. Con gruppi, code, app e {AI_NOME} ogni chiamata ha una risposta.</small>
+        </div>
+        <a class="btn btn--wa" href={waLink('Ciao FibraHero, ho fatto il conto delle chiamate perse: vorrei un\'offerta per il centralino.')} target="_blank" rel="noopener"><Icon name="whatsapp" size={22} /> Voglio smettere di perderle</a>
+      </div>
     </div>
   </section>
 
@@ -161,13 +228,14 @@ const faqSchema = {
 
         <!-- Telefonata dimostrativa -->
         <figure class="call" data-in aria-label="Esempio di telefonata gestita dall'assistente AI">
-          <figcaption class="call__bar"><span class="call__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Telefonata · 21:14 · ufficio chiuso</figcaption>
+          <figcaption class="call__bar"><span class="call__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Telefonata · 21:14 · ufficio chiuso
+            <button type="button" class="call__play" hidden><span class="call__play-i" aria-hidden="true"></span><span class="call__play-t">Ascolta</span></button></figcaption>
           <ol class="call__lines">
-            <li class="ai" style="--i:0"><b>{AI_NOME}</b> Buonasera, Studio Bianchi. Sono l'assistente dello studio, come posso aiutarla?</li>
-            <li class="me" style="--i:1"><b>Cliente</b> Avrei l'appuntamento domani, ma devo spostarlo.</li>
-            <li class="ai" style="--i:2"><b>{AI_NOME}</b> Nessun problema. Ho un posto libero giovedì alle 10. Le va bene?</li>
-            <li class="me" style="--i:3"><b>Cliente</b> Perfetto, grazie.</li>
-            <li class="ai" style="--i:4"><b>{AI_NOME}</b> Fatto. Le mando la conferma su WhatsApp. Buona serata!</li>
+            <li data-who="ai" class="ai" style="--i:0"><b>{AI_NOME}</b> Buonasera, Studio Bianchi. Sono l'assistente dello studio, come posso aiutarla?</li>
+            <li data-who="me" class="me" style="--i:1"><b>Cliente</b> Avrei l'appuntamento domani, ma devo spostarlo.</li>
+            <li data-who="ai" class="ai" style="--i:2"><b>{AI_NOME}</b> Nessun problema. Ho un posto libero giovedì alle 10. Le va bene?</li>
+            <li data-who="me" class="me" style="--i:3"><b>Cliente</b> Perfetto, grazie.</li>
+            <li data-who="ai" class="ai" style="--i:4"><b>{AI_NOME}</b> Fatto. Le mando la conferma su WhatsApp. Buona serata!</li>
           </ol>
           <div class="call__sum" style="--i:5">
             <span class="phone__chip">Riassunto</span>
@@ -286,6 +354,90 @@ const faqSchema = {
     entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
   }, { threshold: 0.3 });
   document.querySelectorAll('[data-in]').forEach((el) => io.observe(el));
+
+  // Una giornata: la schermata e l'ora cambiano con il passo che sta al centro dello schermo.
+  const steps = Array.from(document.querySelectorAll<HTMLElement>('.day__step'));
+  const screens = Array.from(document.querySelectorAll<HTMLElement>('.day__screen'));
+  const progs = Array.from(document.querySelectorAll<HTMLElement>('[data-prog]'));
+  const clock = document.querySelector<HTMLElement>('.day__clock');
+  const setStep = (n: number) => {
+    steps.forEach((el, i) => el.classList.toggle('is-on', i === n));
+    screens.forEach((el, i) => el.classList.toggle('is-on', i === n));
+    progs.forEach((el, i) => { el.classList.toggle('is-on', i === n); el.classList.toggle('is-done', i < n); });
+    if (clock) clock.textContent = progs[n]?.textContent ?? '';
+  };
+  if (steps.length) {
+    setStep(0);
+    const dio = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setStep(Number((e.target as HTMLElement).dataset.step)); });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    steps.forEach((el) => dio.observe(el));
+  }
+
+  // Calcolatore delle chiamate perse.
+  const fmt = (n: number) => Math.round(n).toLocaleString('it-IT');
+  const val = (k: string) => Number(document.querySelector<HTMLInputElement>(`[data-i="${k}"]`)?.value ?? 0);
+  const out = (k: string, t: string) => { const el = document.querySelector(`[data-o="${k}"]`); if (el) el.textContent = t; };
+  const res = (k: string) => document.querySelector<HTMLElement>(`[data-r="${k}"]`);
+  const shown: Record<string, number> = {};
+  const tween = (k: string, to: number, suffix = '') => {
+    const el = res(k); if (!el) return;
+    const from = shown[k] ?? to; shown[k] = to;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / 450);
+      el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - p, 3))) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const calc = () => {
+    const calls = val('calls'), miss = val('miss'), lost = val('lost'), value = val('value');
+    out('calls', fmt(calls)); out('miss', miss + '%'); out('lost', lost + '%'); out('value', fmt(value) + ' €');
+    const missed = calls * 22 * miss / 100;
+    const clients = missed * lost / 100;
+    tween('missed', missed); tween('clients', clients); tween('money', clients * value, ' €');
+  };
+  document.querySelectorAll('[data-i]').forEach((el) => el.addEventListener('input', calc));
+  if (document.querySelector('[data-i]')) calc();
+
+  // Telefonata dimostrativa: si può ascoltare con la voce del browser, con le battute evidenziate.
+  const play = document.querySelector<HTMLButtonElement>('.call__play');
+  const lines = Array.from(document.querySelectorAll<HTMLElement>('.call__lines li'));
+  if (play && 'speechSynthesis' in window && lines.length) {
+    play.hidden = false;
+    const synth = window.speechSynthesis;
+    let playing = false;
+    const voices = () => synth.getVoices().filter((v) => v.lang?.toLowerCase().startsWith('it'));
+    const stop = () => {
+      playing = false; synth.cancel();
+      lines.forEach((l) => l.classList.remove('speaking'));
+      play.classList.remove('is-on'); play.querySelector('.call__play-t')!.textContent = 'Ascolta';
+      play.closest('.call')?.classList.remove('is-talking');
+    };
+    play.addEventListener('click', () => {
+      if (playing) { stop(); return; }
+      playing = true;
+      play.classList.add('is-on'); play.querySelector('.call__play-t')!.textContent = 'Stop';
+      play.closest('.call')?.classList.add('is-talking', 'is-in');
+      const it = voices();
+      const female = it.find((v) => /elsa|alice|federica|paola|isabella|female|donna/i.test(v.name)) ?? it[0];
+      const other = it.find((v) => v !== female) ?? female;
+      lines.forEach((l, n) => {
+        const text = Array.from(l.childNodes).filter((c) => c.nodeName !== 'B').map((c) => c.textContent).join('').trim();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'it-IT';
+        const ai = l.dataset.who === 'ai';
+        const v = ai ? female : other;
+        if (v) u.voice = v;
+        u.rate = 1.02; u.pitch = ai ? 1.05 : (other === female ? 0.75 : 1);
+        u.onstart = () => { lines.forEach((x) => x.classList.toggle('speaking', x === l)); };
+        if (n === lines.length - 1) u.onend = () => stop();
+        synth.speak(u);
+      });
+    });
+    window.addEventListener('pagehide', () => synth.cancel());
+  }
 </script>
 
 <style>
@@ -399,6 +551,91 @@ const faqSchema = {
   .aix__lead { color: #b9c7df; font-size: 1.12rem; margin-bottom: 1.6rem; max-width: 52ch; }
   .aix__h3 { margin: clamp(3rem, 6vw, 4.5rem) 0 1.25rem; font-size: 1.4rem; color: #fff; text-transform: uppercase; font-stretch: 80%; font-variation-settings: 'wdth' 80; letter-spacing: 0.01em; }
 
+
+  /* Testata: titolo, parole che ruotano, scena con orbite */
+  .cx-h1 { font-size: clamp(2.6rem, 6vw, 4.8rem) !important; }
+  .cx-eyebrow { display: block; font-size: 0.32em; letter-spacing: 0.12em; color: var(--cyan); margin-bottom: 0.6em; font-stretch: 100%; font-variation-settings: 'wdth' 100; }
+  .cx-grad, .cx-grad :global(.w) { background: linear-gradient(90deg, #fff 0%, #8fd0ff 40%, #b48cff 75%, #fff 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: shimmer 6s linear infinite; }
+  .cx-rot { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.25rem; margin: -0.2rem 0 1.1rem; color: #c0cde3; }
+  .cx-rot__win { display: inline-block; height: 1.6em; overflow: hidden; padding: 0 0.7rem; border-radius: 8px; background: rgba(47,139,255,.18); border: 1px solid rgba(111,214,255,.35); }
+  .cx-rot__list { display: flex; flex-direction: column; animation: cxrot 12.5s cubic-bezier(.7,0,.3,1) infinite; }
+  .cx-rot__list span { height: 1.6em; line-height: 1.6em; color: var(--cyan); white-space: nowrap; }
+  @keyframes cxrot {
+    0%, 16% { transform: translateY(0); } 20%, 36% { transform: translateY(-1.6em); } 40%, 56% { transform: translateY(-3.2em); }
+    60%, 76% { transform: translateY(-4.8em); } 80%, 96% { transform: translateY(-6.4em); } 100% { transform: translateY(-8em); }
+  }
+  .stage { position: relative; justify-self: end; width: 100%; max-width: 31rem; padding: 3rem 2rem 0; isolation: isolate; }
+  .stage .orb { inset: -4% -6% 4%; }
+  .stage .phone { position: relative; z-index: 2; justify-self: auto; margin-inline: auto; }
+  .orb { position: absolute; inset: -18% -22% -8%; pointer-events: none; }
+  .orb__glow { position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle, rgba(47,139,255,.45), rgba(138,99,255,.15) 55%, transparent 70%); filter: blur(20px); animation: breathe 5s ease-in-out infinite; }
+  .orb__ring { position: absolute; border-radius: 50%; border: 1px dashed rgba(111,214,255,.35); animation: spin 50s linear infinite; }
+  .orb__ring--1 { inset: 8%; }
+  .orb__ring--2 { inset: -6%; border-color: rgba(180,140,255,.3); animation-duration: 80s; animation-direction: reverse; }
+  .chip { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 800; padding: 0.4rem 0.8rem; border-radius: 999px; background: rgba(7,15,34,.88); border: 1px solid rgba(111,214,255,.5); color: #dbe5f5; white-space: nowrap; box-shadow: 0 0 22px rgba(47,139,255,.35); backdrop-filter: blur(6px); animation: bob 5s ease-in-out infinite; }
+  .chip :global(svg) { color: var(--cyan); }
+  .chip--1 { top: 30%; left: -8%; animation-delay: -1s; }
+  .chip--2 { top: 56%; left: -12%; animation-delay: -2.5s; }
+  .chip--3 { top: 4%; right: 6%; animation-delay: -3.5s; }
+  .chip--4 { top: 44%; right: -8%; animation-delay: -.5s; }
+  .chip--ai { top: 2%; left: 8%; background: linear-gradient(90deg, #2f8bff, #8a63ff); border-color: transparent; color: #fff; animation-delay: -4s; }
+  .chip--ai :global(svg) { color: #fff; }
+  @keyframes spin { to { rotate: 360deg; } }
+  @keyframes bob { 50% { translate: 0 -8px; } }
+  @keyframes breathe { 50% { transform: scale(1.08); opacity: .75; } }
+
+  /* Una giornata con il centralino */
+  .day { background: linear-gradient(180deg, var(--paper), #fff); padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+  .day__k { display: inline-block; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); margin-bottom: 0.8rem; }
+  .day__k--light { color: var(--cyan); }
+  .day__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5rem); margin-top: 2rem; }
+  .day__steps { list-style: none; padding: 0; margin: 0; }
+  .day__step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; padding-left: 1.6rem; border-left: 3px solid var(--line); position: relative; opacity: .35; transition: opacity .4s ease, border-color .4s ease; }
+  .day__step.is-on { opacity: 1; border-color: var(--electric); }
+  .day__step::before { content: ''; position: absolute; left: -0.6rem; top: 50%; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: #fff; border: 3px solid var(--line); translate: 0 -2.5rem; transition: all .4s ease; }
+  .day__step.is-on::before { border-color: var(--electric); background: var(--electric); box-shadow: 0 0 0 6px rgba(47,139,255,.2); }
+  .day__time { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 800; line-height: 1; color: var(--blue); font-stretch: 75%; font-variation-settings: 'wdth' 75; font-variant-numeric: tabular-nums; }
+  .day__step h3 { font-size: clamp(1.3rem, 2.4vw, 1.75rem); margin: 0.5rem 0 0.5rem; }
+  .day__step p { color: var(--muted); font-size: 1.08rem; max-width: 40ch; margin: 0; }
+  .day__mini { display: none; }
+  .day__stage { position: sticky; top: 6.5rem; height: max-content; align-self: start; display: grid; justify-items: center; gap: 1.2rem; margin-top: 18vh; }
+  .day__device { width: min(100%, 21rem); aspect-ratio: 9 / 15.5; border-radius: 34px; padding: 0.7rem; background: linear-gradient(160deg, #1b2c55, #070f22); box-shadow: 0 40px 90px rgba(11,26,56,.35), 0 0 0 1px rgba(111,214,255,.25), inset 0 0 0 2px rgba(255,255,255,.06); display: flex; flex-direction: column; }
+  .day__bar { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0.9rem 0.6rem; color: #fff; font-weight: 800; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .day__dots { display: flex; gap: 3px; } .day__dots i { width: 4px; height: 4px; border-radius: 50%; background: #8ea3c8; }
+  .day__screens { position: relative; flex: 1; border-radius: 24px; background: #fff; overflow: hidden; }
+  .day__screen { position: absolute; inset: 0; padding: 1.2rem; opacity: 0; transform: translateY(16px) scale(.98); transition: opacity .45s ease, transform .55s cubic-bezier(.16,1,.3,1); }
+  .day__screen.is-on { opacity: 1; transform: none; }
+  .day__prog { display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: center; }
+  .day__prog span { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 999px; background: var(--paper); color: var(--muted); transition: all .3s ease; }
+  .day__prog .is-done { background: rgba(47,139,255,.15); color: var(--blue); }
+  .day__prog .is-on { background: var(--blue); color: #fff; }
+
+  /* Calcolatore */
+  .calc { position: relative; overflow: hidden; background: radial-gradient(70% 90% at 0% 0%, #13295a 0%, var(--night) 60%); color: #fff; padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+  .calc__row { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .calc h2 { font-size: clamp(2rem, 4.2vw, 3.2rem); }
+  .calc__lead { color: #b9c7df; max-width: 48ch; }
+  .calc__in { display: grid; gap: 1.3rem; margin-top: 1.8rem; }
+  .calc__in label { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; font-weight: 600; color: #dbe5f5; }
+  .calc__in output { font-weight: 800; color: var(--cyan); font-variant-numeric: tabular-nums; }
+  .calc__in input { grid-column: 1 / -1; width: 100%; accent-color: var(--electric); height: 1.6rem; cursor: pointer; }
+  .calc__out { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-content: center; }
+  .calc__card { padding: 1.3rem; border-radius: var(--radius-m); background: rgba(13,31,66,.7); border: 1px solid rgba(143,208,255,.22); }
+  .calc__card strong { display: block; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.1; font-stretch: 80%; font-variation-settings: 'wdth' 80; font-variant-numeric: tabular-nums; margin-top: 0.3rem; }
+  .calc__card--big { grid-column: 1 / -1; background: linear-gradient(135deg, rgba(229,72,77,.22), rgba(138,99,255,.18)); border-color: rgba(255,140,140,.4); }
+  .calc__card--big strong { font-size: clamp(2.6rem, 6vw, 4.2rem); color: #ffb4b6; }
+  .calc__card small { display: block; color: #aebedb; margin-top: 0.4rem; }
+  .calc__lbl { font-size: 0.85rem; font-weight: 700; color: #9fb2d3; }
+  .calc__out .btn { grid-column: 1 / -1; justify-self: start; }
+
+  /* Ascolta la telefonata */
+  .call__play { margin-left: auto; display: inline-flex; align-items: center; gap: 0.45rem; font: inherit; font-weight: 800; font-size: 0.82rem; color: #fff; cursor: pointer; padding: 0.4rem 0.85rem; border-radius: 999px; border: 0; background: linear-gradient(90deg, #2f8bff, #8a63ff); box-shadow: 0 0 20px rgba(138,99,255,.45); }
+  .call__play-i { width: 0; height: 0; border-left: 0.55rem solid #fff; border-block: 0.35rem solid transparent; }
+  .call__play.is-on .call__play-i { width: 0.6rem; height: 0.6rem; border: 0; background: #fff; border-radius: 2px; }
+  .call:not(.is-talking) .call__wave i { animation-play-state: paused; }
+  .call__lines li { transition: box-shadow .3s ease, transform .3s ease; }
+  .call__lines li.speaking { box-shadow: 0 0 0 2px var(--cyan), 0 0 28px rgba(111,214,255,.45); transform: scale(1.02); }
+
   /* Telefonata */
   .call { margin: 0; border-radius: 18px; padding: 1.1rem; background: linear-gradient(160deg, rgba(47,139,255,.14), rgba(138,99,255,.08)); border: 1px solid rgba(143,208,255,.25); box-shadow: 0 30px 80px rgba(0,0,0,.4); }
   .call__bar { display: flex; align-items: center; gap: 0.7rem; font-size: 0.82rem; font-weight: 700; color: #9fb2d3; padding: 0 0.2rem 0.9rem; border-bottom: 1px solid rgba(143,208,255,.15); }
@@ -479,7 +716,17 @@ const faqSchema = {
   }
   @media (max-width: 900px) {
     .cx-head__row, .aix__top, .sv__two { grid-template-columns: 1fr; }
-    .phone { justify-self: center; margin-bottom: 5.5rem; }
+    .stage { justify-self: center; margin-bottom: 2rem; }
+    .stage .phone { margin-bottom: 5.5rem; }
+    .stage { padding: 2.5rem 0.5rem 0; }
+    .chip { font-size: 0.72rem; padding: 0.3rem 0.6rem; }
+    .chip--2, .chip--4 { display: none; }
+    .chip--1 { left: -2%; top: 20%; } .chip--ai { left: 2%; top: 0; }
+    .day__grid, .calc__row { grid-template-columns: 1fr; }
+    .day__stage { display: none; }
+    .day__step { min-height: 0; opacity: 1; padding-block: 1.5rem; }
+    .day__step::before { top: 2.2rem; translate: 0; }
+    .day__mini { display: block; margin-top: 1rem; max-width: 22rem; padding: 1rem; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(11,26,56,.1); }
     .phone__toast { left: 0.75rem; right: 0.75rem; bottom: -5rem; }
     .modes { grid-template-columns: 1fr; }
     .others li { grid-template-columns: 1fr; gap: 0.35rem; }
@@ -488,6 +735,6 @@ const faqSchema = {
     .aif, .cases, .cx-inc__list { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .phone__live::before, .phone__avatar i, .phone__btn--ok, .phone__toast, .aix__bg::after, .aix__dot, .aix__name, .call__wave i, .pan--on .feat__card { animation: none; }
+    .phone__live::before, .phone__avatar i, .phone__btn--ok, .phone__toast, .aix__bg::after, .aix__dot, .aix__name, .call__wave i, .pan--on .feat__card, .cx-grad, .cx-rot__list, .orb__ring, .chip, .orb__glow { animation: none; }
   }
 </style>

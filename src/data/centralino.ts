@@ -119,3 +119,17 @@ export const FAQ_CENTRALINO = [
   { q: 'Cosa sa dire l\'assistente AI?', a: 'Quello che gli insegniamo noi con voi: orari, servizi, prezzi, procedure, presi dal sito e dai vostri documenti. Se non sa una cosa non la inventa: prende i dati e vi fa richiamare.' },
   { q: 'Dove finiscono le conversazioni con l\'AI?', a: 'Su server in Europa, separate per ogni azienda e trattate nel rispetto del GDPR. Riassunti e trascrizioni li vedete solo voi.' },
 ];
+
+// Una giornata con il centralino: racconto a scorrimento. "scena" sceglie la schermata disegnata.
+export const GIORNATA = [
+  { ora: '08:30', t: 'In auto, ma in ufficio', d: 'Chiama un cliente: rispondi dall\'app col numero dell\'azienda. Lui non vede il tuo cellulare, tu non perdi la chiamata.', scena: 'app' },
+  { ora: '10:05', t: 'La chiamata trova la strada giusta', d: 'Il risponditore accoglie il cliente: "premi 1 per il commerciale, 2 per l\'assistenza". Squilla solo al gruppo giusto.', scena: 'ivr' },
+  { ora: '11:20', t: 'Sai chi è prima di rispondere', d: 'Nome, note dei colleghi, ultime chiamate. E vedi chi è libero per passargli la telefonata.', scena: 'scheda' },
+  { ora: '13:00', t: 'Pausa pranzo, senza pensieri', d: 'Il messaggio di chiusura parte da solo. Alle 14 il centralino riapre, senza toccare niente.', scena: 'orari' },
+  { ora: '16:30', t: 'Riunione con un cliente fuori sede', d: 'Videoconferenza con un link: lui entra dal browser, voi dal centralino.', scena: 'video' },
+  { ora: '21:14', t: 'Ufficio chiuso, il telefono risponde', d: `Risponde ${AI_NOME}: capisce cosa serve, sposta l'appuntamento e manda la conferma su WhatsApp.`, scena: 'ai' },
+  { ora: '08:30', t: 'Il mattino dopo', d: 'Trovi i riassunti delle chiamate della notte. Nessuna chiamata persa, niente da ricostruire.', scena: 'report' },
+];
+
+// Parole che ruotano nel titolo della testata.
+export const ROTAZIONE = ['in ufficio', 'in auto', 'in un\'altra sede', 'a pranzo', 'di notte'];

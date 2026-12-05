@@ -1,0 +1,134 @@
+---
+// Schermate dimostrative del racconto "Una giornata con il centralino".
+// Sono disegni in HTML/CSS: nomi e dati sono esempi.
+import { AI_NOME } from '../data/centralino';
+interface Props { scena: string }
+const { scena } = Astro.props;
+---
+<div class={`sc sc--${scena}`}>
+  {scena === 'app' && (
+    <>
+      <p class="sc__k">App sul cellulare</p>
+      <div class="sc__ring"><span>RS</span><i></i><i></i></div>
+      <p class="sc__big">Rossi Srl</p>
+      <p class="sc__sub">sul numero dell'azienda</p>
+      <div class="sc__btns"><span class="ok">Rispondi</span><span class="no">Rifiuta</span></div>
+    </>
+  )}
+  {scena === 'ivr' && (
+    <>
+      <p class="sc__k">Risponditore</p>
+      <p class="sc__msg">"Benvenuti in Studio Bianchi. Premete…"</p>
+      <ol class="sc__menu">
+        <li><b>1</b> Commerciale</li>
+        <li class="on"><b>2</b> Assistenza</li>
+        <li><b>3</b> Amministrazione</li>
+      </ol>
+      <p class="sc__sub">Squilla a: <strong>Laura · Marco</strong></p>
+    </>
+  )}
+  {scena === 'scheda' && (
+    <>
+      <p class="sc__k">Chiamata in arrivo</p>
+      <p class="sc__big">Studio Bianchi</p>
+      <p class="sc__note"><b>Nota:</b> chiede sempre di Laura per le fatture.</p>
+      <ul class="sc__team">
+        <li><i class="g"></i> Laura <span>libera</span></li>
+        <li><i class="o"></i> Marco <span>al telefono</span></li>
+        <li><i class="r"></i> Giulia <span>non disturbare</span></li>
+      </ul>
+    </>
+  )}
+  {scena === 'orari' && (
+    <>
+      <p class="sc__k">Orari e chiusure</p>
+      <div class="sc__day">
+        <span style="--a:0;--b:33">8:30–12:30</span>
+        <span class="off" style="--a:33;--b:46">pranzo</span>
+        <span style="--a:46;--b:100">14:00–18:00</span>
+      </div>
+      <p class="sc__toggle"><i></i> Messaggio di chiusura attivo</p>
+      <p class="sc__msg">"Siamo in pausa pranzo, riapriamo alle 14. Lasciate un messaggio."</p>
+    </>
+  )}
+  {scena === 'video' && (
+    <>
+      <p class="sc__k">Videoconferenza</p>
+      <div class="sc__grid">
+        <span>LB</span><span>MR</span><span>GV</span><span class="ext">Cliente<small>dal browser</small></span>
+      </div>
+      <p class="sc__sub">Un link, nessuna app da installare per l'ospite</p>
+    </>
+  )}
+  {scena === 'ai' && (
+    <>
+      <p class="sc__k sc__k--ai">{AI_NOME} · ufficio chiuso</p>
+      <p class="sc__b ai">Ho un posto giovedì alle 10. Le va bene?</p>
+      <p class="sc__b me">Perfetto, grazie.</p>
+      <p class="sc__done">✓ Appuntamento spostato · conferma su WhatsApp</p>
+    </>
+  )}
+  {scena === 'report' && (
+    <>
+      <p class="sc__k">Riassunti della notte</p>
+      <ul class="sc__rep">
+        <li><b>21:14</b> Rossi Srl: appuntamento spostato a giovedì 10:00.</li>
+        <li><b>22:40</b> Nuovo cliente: chiede un preventivo. Da richiamare.</li>
+        <li><b>07:55</b> Fornitore: consegna confermata per le 11.</li>
+      </ul>
+      <div class="sc__kpi"><span><strong>3</strong>gestite</span><span><strong>0</strong>perse</span><span><strong>1</strong>da richiamare</span></div>
+    </>
+  )}
+</div>
+
+<style>
+  .sc { height: 100%; display: flex; flex-direction: column; gap: 0.7rem; font-size: 0.92rem; color: var(--ink); }
+  .sc p { margin: 0; }
+  .sc__k { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .sc__k--ai { color: #7a55ff; }
+  .sc__big { font-size: 1.35rem; font-weight: 800; line-height: 1.15; }
+  .sc__sub { color: var(--muted); font-size: 0.85rem; }
+  .sc__ring { position: relative; width: 4.2rem; height: 4.2rem; margin: 0.6rem auto 0.2rem; }
+  .sc__ring span { position: relative; z-index: 1; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; font-size: 1.1rem; }
+  .sc__ring i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--electric); animation: sc-ring 2s ease-out infinite; }
+  .sc__ring i + i { animation-delay: 1s; }
+  .sc--app { text-align: center; }
+  .sc__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: auto; }
+  .sc__btns span { padding: 0.6rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+  .sc__btns .ok { background: var(--wa); color: #05301a; }
+  .sc__btns .no { background: #ffe1e2; color: #b4232a; }
+  .sc__msg { font-style: italic; background: var(--paper); border-radius: 10px; padding: 0.6rem 0.75rem; }
+  .sc__menu { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+  .sc__menu li { display: flex; gap: 0.6rem; align-items: center; padding: 0.5rem 0.65rem; border-radius: 10px; border: 1px solid var(--line); font-weight: 600; }
+  .sc__menu b { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 6px; background: var(--paper); }
+  .sc__menu .on { border-color: var(--electric); background: rgba(47,139,255,.08); box-shadow: 0 0 0 3px rgba(47,139,255,.15); }
+  .sc__menu .on b { background: var(--blue); color: #fff; }
+  .sc__note { background: #fff7d6; border-left: 3px solid #f2c200; padding: 0.5rem 0.65rem; border-radius: 6px; font-size: 0.85rem; }
+  .sc__team { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; font-weight: 600; }
+  .sc__team li { display: flex; align-items: center; gap: 0.5rem; }
+  .sc__team span { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 0.82rem; }
+  .sc__team i { width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+  .sc__team .g { background: var(--wa); } .sc__team .o { background: #ff8a1f; } .sc__team .r { background: #e5484d; }
+  .sc__day { position: relative; height: 3rem; border-radius: 10px; background: var(--paper); }
+  .sc__day span { position: absolute; top: 0.4rem; bottom: 0.4rem; left: calc(var(--a) * 1%); width: calc((var(--b) - var(--a)) * 1%); display: grid; place-items: center; border-radius: 7px; background: var(--blue); color: #fff; font-size: 0.72rem; font-weight: 700; }
+  .sc__day .off { background: repeating-linear-gradient(45deg, #ffe7c2, #ffe7c2 6px, #fff3df 6px, #fff3df 12px); color: #9a5b00; }
+  .sc__toggle { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; }
+  .sc__toggle i { width: 2.3rem; height: 1.3rem; border-radius: 999px; background: var(--wa); position: relative; }
+  .sc__toggle i::after { content: ''; position: absolute; right: 0.15rem; top: 0.15rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; }
+  .sc__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; flex: 1; min-height: 9rem; }
+  .sc__grid span { display: grid; place-items: center; align-content: center; border-radius: 10px; background: linear-gradient(150deg, var(--navy), var(--blue-dark)); color: #fff; font-weight: 800; }
+  .sc__grid .ext { background: linear-gradient(150deg, #2a1f5e, #5b3fd1); box-shadow: inset 0 0 0 2px var(--cyan); }
+  .sc__grid small { display: block; font-weight: 500; font-size: 0.7rem; opacity: .8; }
+  .sc__b { max-width: 85%; padding: 0.55rem 0.75rem; border-radius: 12px; }
+  .sc__b.ai { background: rgba(47,139,255,.12); border: 1px solid rgba(47,139,255,.3); border-bottom-left-radius: 3px; }
+  .sc__b.me { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 3px; }
+  .sc__done { margin-top: auto !important; font-weight: 700; color: var(--wa-dark); background: #e5f9ed; padding: 0.55rem 0.7rem; border-radius: 10px; }
+  .sc__rep { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+  .sc__rep li { padding: 0.5rem 0.65rem; border-radius: 10px; background: var(--paper); font-size: 0.85rem; }
+  .sc__rep b { color: var(--blue); margin-right: 0.3rem; }
+  .sc__kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-top: auto; text-align: center; }
+  .sc__kpi span { padding: 0.45rem; border-radius: 10px; border: 1px solid var(--line); font-size: 0.72rem; color: var(--muted); }
+  .sc__kpi strong { display: block; font-size: 1.3rem; color: var(--ink); }
+  @keyframes sc-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .sc__ring i { animation: none; } }
+</style>
