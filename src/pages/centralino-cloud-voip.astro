@@ -1,0 +1,493 @@
+---
+// Pagina del centralino cloud: funzioni del centralino (VoiSpeed UCloud) e assistente AI.
+// I testi stanno in src/data/centralino.ts; prezzo e testi brevi in src/data/servizi.ts.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import FiberCanvas from '../components/FiberCanvas.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { SERVIZI, euro, NOTA_PREZZI } from '../data/servizi';
+import { SITE, waLink } from '../data/site';
+import { AI_NOME, GRUPPI, VIAGGIO, AI_FUNZIONI, AI_CASI, AI_MODI, CONFRONTO, FAQ_CENTRALINO } from '../data/centralino';
+
+const s = SERVIZI.find((x) => x.slug === 'centralino-cloud-voip')!;
+const others = SERVIZI.filter((o) => o.slug !== s.slug);
+const wa = 'Ciao FibraHero, vorrei un\'offerta per il centralino cloud.';
+const waAi = `Ciao FibraHero, vorrei provare ${AI_NOME}, il centralino con AI.`;
+
+const service = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.title,
+  serviceType: s.name,
+  description: s.description,
+  provider: { '@id': `${SITE.url}/#organization` },
+  areaServed: ['Provincia di Varese', 'Città metropolitana di Milano', 'Provincia di Lecco'],
+  audience: { '@type': 'BusinessAudience', audienceType: 'Aziende e partite IVA' },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Funzioni del centralino cloud',
+    itemListElement: [...GRUPPI.flatMap((g) => g.items), ...AI_FUNZIONI].map((f) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: f.t, description: f.d } })),
+  },
+  ...(s.priceFrom != null ? { offers: { '@type': 'Offer', priceSpecification: { '@type': 'UnitPriceSpecification', price: s.priceFrom, priceCurrency: 'EUR', unitText: 'mese', valueAddedTaxIncluded: false, description: 'Prezzo di partenza. ' + NOTA_PREZZI }, eligibleCustomerType: 'Business' } } : {}),
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_CENTRALINO.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base title={s.title} description={s.description} jsonLd={[service, faqSchema]}>
+  <!-- TESTATA -->
+  <section class="pagehead cx-head">
+    <FiberCanvas />
+    <div class="wrap cx-head__row">
+      <div>
+        <Breadcrumbs items={[{ name: 'Servizi', href: '/servizi' }, { name: s.name, href: `/${s.slug}` }]} />
+        <span class="sv__icon"><Icon name="voip" size={34} /></span>
+        <h1>{s.title}</h1>
+        {s.priceFrom != null && <p class="cx-price"><span>da <strong>{euro(s.priceFrom)}</strong> al mese</span> <small>IVA esclusa · <a href="/prezzi">tutti i prezzi</a></small></p>}
+        <p class="lead">{s.intro}</p>
+        <ul class="cx-pills">
+          <li>I numeri che hai già</li>
+          <li>App per smartphone e PC</li>
+          <li>WhatsApp integrato</li>
+          <li class="cx-pills__ai">Assistente AI al telefono</li>
+        </ul>
+        <div class="cx-actions">
+          <a class="btn btn--wa" href={waLink(wa)} target="_blank" rel="noopener"><Icon name="whatsapp" size={22} /> Chiedi un'offerta su WhatsApp</a>
+          <a class="btn btn--ghost" href="#funzioni">Tutte le funzioni</a>
+        </div>
+      </div>
+
+      <!-- Schermata dimostrativa: chiamata in arrivo -->
+      <aside class="phone" aria-label="Esempio: chiamata in arrivo sull'app del centralino">
+        <div class="phone__top"><span>Linea principale</span><span class="phone__live">In arrivo</span></div>
+        <div class="phone__caller">
+          <span class="phone__avatar" aria-hidden="true">SB<i></i><i></i></span>
+          <div>
+            <strong>Studio Bianchi</strong>
+            <small>Cliente dal 2019 · ultima chiamata ieri</small>
+          </div>
+        </div>
+        <p class="phone__note"><b>Nota del collega:</b> chiede sempre di Laura per le fatture.</p>
+        <div class="phone__btns" aria-hidden="true">
+          <span class="phone__btn phone__btn--ok">Rispondi</span>
+          <span class="phone__btn">Trasferisci</span>
+          <span class="phone__btn phone__btn--wa">WhatsApp</span>
+        </div>
+        <ul class="phone__team">
+          <li><i class="dot dot--free"></i> Laura <span>libera</span></li>
+          <li><i class="dot dot--busy"></i> Marco <span>al telefono</span></li>
+          <li><i class="dot dot--dnd"></i> Giulia <span>non disturbare</span></li>
+        </ul>
+        <div class="phone__toast">
+          <span class="phone__chip">AI</span>
+          <p><b>{AI_NOME} · 21:14</b> Rossi Srl ha spostato l'appuntamento a giovedì alle 10. Conferma inviata su WhatsApp.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- COSA INCLUDE -->
+  <section class="cx-inc" data-reveal>
+    <div class="wrap">
+      <ul class="cx-inc__list" data-in>
+        {s.includes.map((i) => <li><Icon name="check" size={20} /> <span>{i}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- IL VIAGGIO DI UNA CHIAMATA -->
+  <section class="section section--paper" data-reveal>
+    <div class="wrap">
+      <h2>Il viaggio di <span class="accent">una chiamata</span></h2>
+      <p class="lead">Dal momento in cui il cliente compone il numero a quando qualcuno gli risponde. Niente squilli a vuoto, niente "richiami più tardi".</p>
+      <ol class="trip" data-in>
+        {VIAGGIO.map((v, n) => (
+          <li style={`--i:${n}`}>
+            <span class="trip__n">{n + 1}</span>
+            <h3>{v.t}</h3>
+            <p>{v.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- TUTTE LE FUNZIONI -->
+  <section class="section" id="funzioni" data-reveal>
+    <div class="wrap">
+      <h2>Tutte le funzioni del <span class="accent">centralino</span></h2>
+      <p class="lead">Lo configuriamo noi, voi lo usate. Ecco cosa fa, diviso per come lavorate.</p>
+      <div class="tabs" role="tablist" aria-label="Gruppi di funzioni">
+        {GRUPPI.map((g, n) => (
+          <button class="tabs__btn" role="tab" id={`tab-${g.id}`} aria-controls={`pan-${g.id}`} aria-selected={n === 0 ? 'true' : 'false'} tabindex={n === 0 ? 0 : -1}>
+            {g.title} <span>{g.items.length}</span>
+          </button>
+        ))}
+      </div>
+      {GRUPPI.map((g) => (
+        <div class="pan" role="tabpanel" id={`pan-${g.id}`} aria-labelledby={`tab-${g.id}`}>
+          <h3 class="pan__h">{g.title}</h3>
+          <p class="pan__claim">{g.claim}</p>
+          <ul class="feat">
+            {g.items.map((f, n) => (
+              <li class="feat__card glow" style={`--i:${n}`}>
+                <span class="feat__icon"><Icon name={f.icon} size={24} /></span>
+                <h4>{f.t}</h4>
+                <p>{f.d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="fg__note">La maggior parte delle funzioni è inclusa e attivabile subito. Alcune, come le integrazioni con gestionali e CRM o le videoconferenze con esterni, dipendono dal profilo scelto: le definiamo insieme in fase di offerta.</p>
+    </div>
+  </section>
+
+  <!-- CENTRALINO CON AI -->
+  <section class="aix" id="ai" aria-labelledby="aix-h" data-reveal>
+    <div class="aix__bg" aria-hidden="true"></div>
+    <div class="wrap aix__in">
+      <div class="aix__top">
+        <div>
+          <p class="aix__tag"><span class="aix__dot" aria-hidden="true"></span> Novità · in anteprima per le prime aziende</p>
+          <h2 id="aix-h" data-nosplit>Centralino con AI: <span class="aix__name">{AI_NOME}</span></h2>
+          <p class="aix__lead">Un assistente con voce naturale che risponde al telefono quando voi non potete. Capisce cosa serve al cliente, risponde, prende appuntamenti, passa la chiamata a chi deve rispondere e vi lascia il riassunto. Si collega al vostro centralino e ai vostri numeri.</p>
+          <a class="btn btn--wa" href={waLink(waAi)} target="_blank" rel="noopener"><Icon name="whatsapp" size={22} /> Voglio provarlo</a>
+        </div>
+
+        <!-- Telefonata dimostrativa -->
+        <figure class="call" data-in aria-label="Esempio di telefonata gestita dall'assistente AI">
+          <figcaption class="call__bar"><span class="call__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Telefonata · 21:14 · ufficio chiuso</figcaption>
+          <ol class="call__lines">
+            <li class="ai" style="--i:0"><b>{AI_NOME}</b> Buonasera, Studio Bianchi. Sono l'assistente dello studio, come posso aiutarla?</li>
+            <li class="me" style="--i:1"><b>Cliente</b> Avrei l'appuntamento domani, ma devo spostarlo.</li>
+            <li class="ai" style="--i:2"><b>{AI_NOME}</b> Nessun problema. Ho un posto libero giovedì alle 10. Le va bene?</li>
+            <li class="me" style="--i:3"><b>Cliente</b> Perfetto, grazie.</li>
+            <li class="ai" style="--i:4"><b>{AI_NOME}</b> Fatto. Le mando la conferma su WhatsApp. Buona serata!</li>
+          </ol>
+          <div class="call__sum" style="--i:5">
+            <span class="phone__chip">Riassunto</span>
+            <p>Rossi Srl: appuntamento spostato da venerdì a <b>giovedì ore 10</b>. Conferma inviata. Nessuna azione richiesta.</p>
+          </div>
+        </figure>
+      </div>
+
+      <h3 class="aix__h3">Quando risponde l'AI? Decidete voi</h3>
+      <ul class="modes">
+        {AI_MODI.map((m, n) => (
+          <li><span class="modes__n">0{n + 1}</span><strong>{m.t}</strong><span>{m.d}</span></li>
+        ))}
+      </ul>
+
+      <h3 class="aix__h3">Cosa sa fare</h3>
+      <ul class="aif">
+        {AI_FUNZIONI.map((f) => (
+          <li>
+            <span class="aif__icon"><Icon name={f.icon} size={22} /></span>
+            <div><h4>{f.t}</h4><p>{f.d}</p></div>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="aix__h3">Dove fa la differenza</h3>
+      <ul class="cases">
+        {AI_CASI.map((c) => <li><strong>{c.t}</strong><p>{c.d}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- PER CHI È / ASSISTENZA -->
+  <section class="section">
+    <div class="wrap sv__two">
+      <div>
+        <h2>Per chi è</h2>
+        <hr class="rule" />
+        <ul class="ticks">{s.forWho.map((i) => <li>{i}</li>)}</ul>
+      </div>
+      <div>
+        <h2>Assistenza diretta</h2>
+        <hr class="rule" />
+        <p>Il centralino è seguito dai tecnici G8A dalle sedi di Solbiate Arno, Gallarate, Busto Arsizio, Jerago con Orago, Bollate e Lecco. Nessun call center: chiama o scrivi su WhatsApp alla sede, allo {SITE.phone}. Configuriamo menu, gruppi e orari, insegniamo al team a usarlo e, se serve, veniamo in sede.</p>
+        <p><a href="/chi-siamo">Chi c'è dietro FibraHero</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFRONTO -->
+  <section class="section section--paper">
+    <div class="wrap">
+      <h2>Centralino tradizionale o <span class="accent">cloud</span>?</h2>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <thead><tr><th scope="col"><span class="visually-hidden">Aspetto</span></th><th scope="col">Centralino tradizionale</th><th scope="col" class="cmp__fh">Centralino cloud FibraHero</th></tr></thead>
+          <tbody>
+            {CONFRONTO.map((r) => (
+              <tr><th scope="row">{r.v}</th><td>{r.tradizionale}</td><td class="cmp__fh"><Icon name="check" size={18} /> {r.fh}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap"><Faq items={FAQ_CENTRALINO} /></div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <h2>Gli altri servizi</h2>
+      <ul class="others">
+        {others.map((o) => (
+          <li>
+            <a href={`/${o.slug}`}><span class="others__icon"><Icon name={o.icon} size={24} /></span><strong>{o.name}</strong></a>
+            <span>{o.short}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand title="Portiamo il tuo centralino nel cloud" text="Scrivici su WhatsApp quanti siete, quante sedi avete e quali numeri usate: ti prepariamo la proposta con centralino, telefoni e, se vuoi, l'assistente AI." waText={wa} />
+</Base>
+
+<script>
+  // Schede delle funzioni: senza JavaScript sono tutte visibili.
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tabs__btn'));
+  const show = (btn: HTMLButtonElement, focus = false) => {
+    tabs.forEach((b) => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+      const pan = document.getElementById(b.getAttribute('aria-controls')!);
+      if (pan) { pan.hidden = !on; pan.classList.toggle('pan--on', on); }
+    });
+    if (focus) btn.focus();
+  };
+  if (tabs.length) {
+    document.querySelector('.tabs')?.classList.add('tabs--on');
+    show(tabs[0]);
+    tabs.forEach((b, n) => {
+      b.addEventListener('click', () => show(b));
+      b.addEventListener('keydown', (e) => {
+        const k = e.key;
+        if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
+        e.preventDefault();
+        show(tabs[(n + (k === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+      });
+    });
+  }
+  // Animazioni in ingresso (telefonata, viaggio della chiamata): partono quando arrivano a schermo.
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('[data-in]').forEach((el) => io.observe(el));
+</script>
+
+<style>
+  /* Testata */
+  .cx-head__row { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .cx-head h1 { font-size: clamp(2.4rem, 5vw, 4rem); }
+  .sv__icon { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--blue); color: #fff; margin-bottom: 1.25rem; box-shadow: 0 0 0 6px rgba(47,139,255,.2), 0 0 40px rgba(47,139,255,.5); }
+  .cx-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.6rem; margin: -0.25rem 0 1.25rem; }
+  .cx-price span { font-size: 1.15rem; color: #c0cde3; }
+  .cx-price strong { font-size: 2rem; color: #fff; font-stretch: 80%; font-variation-settings: 'wdth' 80; }
+  .cx-price small { color: #9fb2d3; }
+  .cx-price a { color: var(--cyan); }
+  .cx-pills { list-style: none; padding: 0; margin: 0 0 1.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .cx-pills li { font-size: 0.88rem; font-weight: 700; padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid #2b4372; color: #dbe5f5; background: rgba(13,31,66,.6); }
+  .cx-pills .cx-pills__ai { border-color: rgba(180,140,255,.6); background: linear-gradient(90deg, rgba(47,139,255,.25), rgba(138,99,255,.25)); color: #fff; }
+  .cx-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  /* Schermata del telefono */
+  .phone { position: relative; background: #fff; color: var(--ink); border-radius: 22px; padding: 1.25rem 1.25rem 1.4rem; box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(111,214,255,.25); max-width: 25rem; justify-self: end; width: 100%; margin-bottom: 3.5rem; }
+  .phone__top { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .phone__live { color: var(--wa-dark); display: inline-flex; align-items: center; gap: 0.4rem; }
+  .phone__live::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--wa); animation: blink 1.2s ease-in-out infinite; }
+  .phone__caller { display: flex; gap: 1rem; align-items: center; margin: 1.1rem 0 0.9rem; }
+  .phone__caller strong { display: block; font-size: 1.25rem; line-height: 1.2; }
+  .phone__caller small { color: var(--muted); }
+  .phone__avatar { position: relative; flex: none; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; }
+  .phone__avatar i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--electric); animation: ring 2s ease-out infinite; }
+  .phone__avatar i + i { animation-delay: 1s; }
+  .phone__note { font-size: 0.88rem; background: #fff7d6; border-left: 3px solid #f2c200; padding: 0.55rem 0.75rem; border-radius: 6px; margin: 0 0 1rem; }
+  .phone__btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; }
+  .phone__btn { text-align: center; font-size: 0.82rem; font-weight: 700; padding: 0.55rem 0.3rem; border-radius: 10px; background: var(--paper); }
+  .phone__btn--ok { background: var(--wa); color: #05301a; animation: nudge 2s ease-in-out infinite; }
+  .phone__btn--wa { color: var(--wa-dark); }
+  .phone__team { list-style: none; padding: 0.9rem 0 0; margin: 1rem 0 0; border-top: 1px solid var(--line); display: grid; gap: 0.45rem; font-size: 0.9rem; font-weight: 600; }
+  .phone__team li { display: flex; align-items: center; gap: 0.55rem; }
+  .phone__team span { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 0.82rem; }
+  .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+  .dot--free { background: var(--wa); }
+  .dot--busy { background: #ff8a1f; }
+  .dot--dnd { background: #e5484d; }
+  .phone__toast { position: absolute; left: -2.5rem; bottom: -4.4rem; right: 2rem; display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.8rem 0.95rem; border-radius: 14px; background: rgba(7,15,34,.92); color: #dbe5f5; border: 1px solid rgba(180,140,255,.45); box-shadow: 0 16px 40px rgba(0,0,0,.45), 0 0 30px rgba(138,99,255,.25); backdrop-filter: blur(8px); font-size: 0.85rem; animation: toast 7s ease-in-out infinite; }
+  .phone__toast p { margin: 0; line-height: 1.4; }
+  .phone__toast b { display: block; color: #fff; }
+  .phone__chip { flex: none; display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; padding: 0.15rem 0.45rem; border-radius: 4px; color: #fff; background: linear-gradient(90deg, #2f8bff, #8a63ff); }
+  @keyframes ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+  @keyframes blink { 50% { opacity: .3; } }
+  @keyframes nudge { 0%, 70%, 100% { transform: none; } 75% { transform: translateX(-2px); } 80% { transform: translateX(2px); } 85% { transform: translateX(-2px); } 90% { transform: translateX(1px); } }
+  @keyframes toast { 0%, 8% { opacity: 0; transform: translateY(14px); } 16%, 86% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(14px); } }
+
+  /* Cosa include */
+  .cx-inc { background: var(--night); color: #fff; border-top: 1px solid #1a2b52; }
+  .cx-inc__list { list-style: none; margin: 0; padding: 1.4rem 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem 2rem; }
+  .cx-inc__list li { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 600; color: #dbe5f5; font-size: 0.98rem; }
+  .cx-inc__list :global(svg) { flex: none; color: var(--cyan); margin-top: 0.15rem; }
+
+  /* Viaggio della chiamata */
+  .trip { list-style: none; padding: 0; margin: 2.5rem 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.25rem; position: relative; counter-reset: none; }
+  .trip::before { content: ''; position: absolute; top: 1.4rem; left: 1.4rem; right: 1.4rem; height: 3px; background: var(--line); }
+  .trip::after { content: ''; position: absolute; top: 1.4rem; left: 1.4rem; right: 1.4rem; height: 3px; background: linear-gradient(90deg, var(--blue), var(--electric), var(--cyan)); transform-origin: 0 50%; transform: scaleX(var(--p, 1)); box-shadow: 0 0 12px rgba(47,139,255,.6); }
+  .trip li { position: relative; }
+  .trip__n { position: relative; z-index: 1; display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; font-size: 1.1rem; box-shadow: 0 0 0 5px var(--paper); margin-bottom: 1rem; }
+  .trip h3 { font-size: 1.1rem; line-height: 1.2; margin-bottom: 0.35rem; }
+  .trip p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+  /* Schede funzioni */
+  .tabs { display: none; }
+  .tabs.tabs--on { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2rem 0 0.5rem; }
+  .tabs__btn { font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; padding: 0.65rem 1.1rem; border-radius: 999px; border: 2px solid var(--line); background: #fff; color: var(--ink); display: inline-flex; align-items: center; gap: 0.5rem; transition: background-color .2s, border-color .2s, color .2s; }
+  .tabs__btn span { font-size: 0.78rem; background: var(--paper); color: var(--muted); border-radius: 999px; padding: 0.05rem 0.5rem; }
+  .tabs__btn:hover { border-color: var(--electric); }
+  .tabs__btn[aria-selected='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .tabs__btn[aria-selected='true'] span { background: var(--electric); color: #fff; }
+  .pan { margin-top: 2rem; }
+  .tabs--on ~ .pan .pan__h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pan__h { font-size: 1.2rem; padding-bottom: 0.6rem; border-bottom: 3px solid var(--blue); }
+  .pan__claim { font-size: 1.25rem; font-weight: 700; margin: 0 0 1.25rem; }
+  .feat { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+  .feat__card { position: relative; padding: 1.4rem; border-radius: var(--radius-m); background: #fff; border: 1px solid var(--line); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .feat__card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(11,26,56,.12); border-color: rgba(47,139,255,.5); }
+  .feat__icon { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 12px; background: linear-gradient(135deg, var(--blue), var(--electric)); color: #fff; margin-bottom: 0.9rem; }
+  .feat h4 { margin: 0 0 0.35rem; font-size: 1.05rem; line-height: 1.25; }
+  .feat p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .pan--on .feat__card { animation: rise .55s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 55ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  .fg__note { color: var(--muted); font-size: 0.95rem; max-width: 70ch; border-left: 3px solid var(--blue); padding-left: 1rem; margin-top: 2rem; }
+
+  /* Sezione AI */
+  .aix { position: relative; overflow: hidden; background: #050a18; color: #fff; padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+  .aix__bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(40rem 30rem at 85% 10%, rgba(138,99,255,.28), transparent 60%),
+      radial-gradient(40rem 30rem at 0% 60%, rgba(47,139,255,.22), transparent 60%);
+  }
+  .aix__bg::after {
+    content: ''; position: absolute; inset: 40% -10% -20%;
+    background-image: linear-gradient(rgba(111,214,255,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(111,214,255,.10) 1px, transparent 1px);
+    background-size: 44px 44px; transform: perspective(600px) rotateX(58deg); transform-origin: 50% 100%;
+    mask-image: linear-gradient(to top, #000 10%, transparent 80%); -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 80%);
+    animation: grid-run 6s linear infinite;
+  }
+  @keyframes grid-run { to { background-position: 0 44px, 0 0; } }
+  .aix__in { position: relative; z-index: 1; }
+  .aix__top { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .aix__tag { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--cyan); border: 1px solid rgba(111,214,255,.45); border-radius: 999px; padding: 0.25rem 0.9rem; font-size: 0.9rem; }
+  .aix__dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--cyan); animation: ping 1.8s ease-out infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(111,214,255,.7); } 70%, 100% { box-shadow: 0 0 0 10px rgba(111,214,255,0); } }
+  .aix h2 { margin-top: 1rem; font-size: clamp(2.1rem, 4.5vw, 3.4rem); }
+  .aix__name { background: linear-gradient(90deg, #ffffff 0%, #8fd0ff 35%, #b48cff 65%, #ffffff 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 5s linear infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .aix__lead { color: #b9c7df; font-size: 1.12rem; margin-bottom: 1.6rem; max-width: 52ch; }
+  .aix__h3 { margin: clamp(3rem, 6vw, 4.5rem) 0 1.25rem; font-size: 1.4rem; color: #fff; text-transform: uppercase; font-stretch: 80%; font-variation-settings: 'wdth' 80; letter-spacing: 0.01em; }
+
+  /* Telefonata */
+  .call { margin: 0; border-radius: 18px; padding: 1.1rem; background: linear-gradient(160deg, rgba(47,139,255,.14), rgba(138,99,255,.08)); border: 1px solid rgba(143,208,255,.25); box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+  .call__bar { display: flex; align-items: center; gap: 0.7rem; font-size: 0.82rem; font-weight: 700; color: #9fb2d3; padding: 0 0.2rem 0.9rem; border-bottom: 1px solid rgba(143,208,255,.15); }
+  .call__wave { display: inline-flex; gap: 3px; align-items: center; height: 1rem; }
+  .call__wave i { width: 3px; height: 100%; border-radius: 2px; background: var(--cyan); animation: wave 1s ease-in-out infinite; }
+  .call__wave i:nth-child(2) { animation-delay: .15s; } .call__wave i:nth-child(3) { animation-delay: .3s; } .call__wave i:nth-child(4) { animation-delay: .45s; } .call__wave i:nth-child(5) { animation-delay: .6s; }
+  @keyframes wave { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+  .call__lines { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.6rem; }
+  .call__lines li { max-width: 88%; padding: 0.6rem 0.85rem; border-radius: 14px; font-size: 0.93rem; line-height: 1.45; }
+  .call__lines b { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.15rem; opacity: .8; }
+  .call__lines .ai { background: rgba(47,139,255,.22); border: 1px solid rgba(111,214,255,.25); border-bottom-left-radius: 4px; }
+  .call__lines .ai b { color: var(--cyan); }
+  .call__lines .me { justify-self: end; background: #fff; color: var(--ink); border-bottom-right-radius: 4px; }
+  .call__lines .me b { color: var(--blue); }
+  .call__sum { display: flex; gap: 0.7rem; align-items: flex-start; margin-top: 1rem; padding: 0.8rem 0.9rem; border-radius: 12px; background: rgba(7,15,34,.8); border: 1px dashed rgba(180,140,255,.55); font-size: 0.9rem; color: #dbe5f5; }
+  .call__sum p { margin: 0; }
+
+  /* Modalità */
+  .modes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .modes li { display: grid; gap: 0.35rem; padding: 1.3rem 1.4rem; border-radius: var(--radius-m); border: 1px solid rgba(143,208,255,.22); background: rgba(13,31,66,.55); }
+  .modes__n { font-size: 0.8rem; font-weight: 800; color: #b48cff; letter-spacing: 0.08em; }
+  .modes strong { font-size: 1.1rem; }
+  .modes li > span:last-child { color: #aebedb; font-size: 0.95rem; }
+
+  /* Funzioni AI */
+  .aif { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(143,208,255,.15); border: 1px solid rgba(143,208,255,.15); border-radius: var(--radius-m); overflow: hidden; }
+  .aif li { display: flex; gap: 0.9rem; padding: 1.3rem; background: #070e22; transition: background-color .25s ease; }
+  .aif li:hover { background: #0b1736; }
+  .aif__icon { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 10px; color: #fff; background: linear-gradient(135deg, #2f8bff, #8a63ff); box-shadow: 0 0 24px rgba(138,99,255,.35); }
+  .aif h4 { margin: 0 0 0.25rem; font-size: 1rem; line-height: 1.25; color: #fff; }
+  .aif p { margin: 0; color: #aebedb; font-size: 0.92rem; }
+
+  /* Casi d'uso */
+  .cases { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+  .cases li { padding: 1.3rem; border-radius: var(--radius-m); background: linear-gradient(160deg, rgba(47,139,255,.16), rgba(138,99,255,.08)); border: 1px solid rgba(143,208,255,.22); }
+  .cases strong { display: block; font-size: 1.05rem; margin-bottom: 0.4rem; }
+  .cases p { margin: 0; color: #aebedb; font-size: 0.93rem; }
+
+  /* Ingressi animati (solo con movimento attivo) */
+  :global(html.motion) .call:not(.is-in) :is(.call__lines li, .call__sum) { opacity: 0; transform: translateY(12px); }
+  :global(html.motion) .call.is-in :is(.call__lines li, .call__sum) { animation: rise .6s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 0.9s + .2s); }
+  :global(html.motion) .trip:not(.is-in) { --p: 0; }
+  :global(html.motion) .trip::after { transition: transform 2.2s cubic-bezier(.65,0,.35,1); }
+  :global(html.motion) .trip:not(.is-in) li { opacity: 0; transform: translateY(16px); }
+  :global(html.motion) .trip.is-in li { animation: rise .7s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 0.4s); }
+  :global(html.motion) .cx-inc__list:not(.is-in) li { opacity: 0; }
+  :global(html.motion) .cx-inc__list.is-in li { animation: rise .6s cubic-bezier(.16,1,.3,1) both; }
+  :global(html.motion) .cx-inc__list.is-in li:nth-child(2) { animation-delay: .08s; }
+  :global(html.motion) .cx-inc__list.is-in li:nth-child(3) { animation-delay: .16s; }
+  :global(html.motion) .cx-inc__list.is-in li:nth-child(4) { animation-delay: .24s; }
+
+  /* Due colonne, confronto, altri servizi */
+  .sv__two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); }
+  .cmp-wrap { overflow-x: auto; margin-top: 1.5rem; }
+  .cmp { width: 100%; border-collapse: collapse; min-width: 40rem; background: #fff; border-radius: var(--radius-m); overflow: hidden; }
+  .cmp th, .cmp td { text-align: left; padding: 1rem 1.2rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .cmp thead th { font-size: 0.95rem; background: var(--ink); color: #fff; }
+  .cmp thead th.cmp__fh { background: var(--blue); }
+  .cmp tbody th { font-weight: 700; width: 24%; }
+  .cmp td { color: var(--muted); }
+  .cmp td.cmp__fh { color: var(--ink); font-weight: 600; background: rgba(47,139,255,.06); }
+  .cmp td.cmp__fh :global(svg) { display: inline-block; vertical-align: -3px; color: var(--blue); margin-right: 0.3rem; }
+  .others { list-style: none; padding: 0; margin: 1.5rem 0 0; border-top: 3px solid var(--ink); }
+  .others li { display: grid; grid-template-columns: 17rem 1fr; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .others a { display: inline-flex; gap: 0.75rem; align-items: center; text-decoration: none; }
+  .others__icon { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--blue); color: #fff; flex: none; }
+  .others li > span { color: var(--muted); }
+
+  @media (max-width: 1000px) {
+    .aif { grid-template-columns: 1fr 1fr; }
+    .cases { grid-template-columns: 1fr 1fr; }
+    .trip { grid-template-columns: 1fr; gap: 1.4rem; }
+    .trip::before, .trip::after { top: 1.4rem; bottom: 1.4rem; left: 1.4rem; right: auto; width: 3px; height: auto; }
+    .trip::after { transform-origin: 50% 0; transform: scaleY(var(--p, 1)); }
+    .trip li { padding-left: 4rem; }
+    .trip__n { position: absolute; left: 0; top: 0; margin: 0; }
+    .cx-inc__list { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 900px) {
+    .cx-head__row, .aix__top, .sv__two { grid-template-columns: 1fr; }
+    .phone { justify-self: center; margin-bottom: 5.5rem; }
+    .phone__toast { left: 0.75rem; right: 0.75rem; bottom: -5rem; }
+    .modes { grid-template-columns: 1fr; }
+    .others li { grid-template-columns: 1fr; gap: 0.35rem; }
+  }
+  @media (max-width: 560px) {
+    .aif, .cases, .cx-inc__list { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phone__live::before, .phone__avatar i, .phone__btn--ok, .phone__toast, .aix__bg::after, .aix__dot, .aix__name, .call__wave i, .pan--on .feat__card { animation: none; }
+  }
+</style>

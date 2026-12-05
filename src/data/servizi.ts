@@ -140,10 +140,10 @@ export const SERVIZI: Servizio[] = [
     priceFrom: 19,
     name: 'Centralino cloud VoIP',
     icon: 'voip',
-    short: 'Centralino in cloud completo: IVR, gruppi, registrazioni, app, chat, videoconferenze e WhatsApp integrato.',
+    short: 'Centralino in cloud completo: IVR, gruppi, registrazioni, app, chat, videoconferenze, WhatsApp integrato e assistente AI al telefono.',
     title: 'Centralino cloud VoIP per aziende',
     description:
-      'Centralino telefonico in cloud per aziende: IVR multilivello, gruppi di squillo, registrazione chiamate, app per smartphone, chat, videoconferenze, WhatsApp integrato e sedi collegate. Portabilità dei numeri e assistenza G8A.',
+      'Centralino telefonico in cloud per aziende: IVR multilivello, gruppi di squillo, registrazione chiamate, app per smartphone, chat, videoconferenze, WhatsApp integrato e assistente AI che risponde e prende appuntamenti. Portabilità dei numeri e assistenza G8A.',
     intro:
       'Un centralino in cloud che fa molto più che squillare. Smisti le chiamate con il risponditore, vedi chi è libero, rispondi dal cellulare come fossi in ufficio, registri le chiamate e apri WhatsApp con un clic. Lo configuriamo noi, con i numeri che hai già.',
     forWho: [

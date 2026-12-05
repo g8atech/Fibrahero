@@ -10,7 +10,8 @@ import { SERVIZI, euro, NOTA_PREZZI, type Servizio } from '../data/servizi';
 import { SITE, waLink } from '../data/site';
 
 export function getStaticPaths() {
-  return SERVIZI.map((s) => ({ params: { servizio: s.slug }, props: { s } }));
+  // Il centralino ha una pagina sua: src/pages/centralino-cloud-voip.astro
+  return SERVIZI.filter((s) => s.slug !== 'centralino-cloud-voip').map((s) => ({ params: { servizio: s.slug }, props: { s } }));
 }
 const { s } = Astro.props as { s: Servizio };
 const others = SERVIZI.filter((o) => o.slug !== s.slug);
