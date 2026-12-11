@@ -12,8 +12,8 @@ export const SITE = {
   whatsapp: '3903311390950',
   whatsappText: 'Ciao FibraHero, vorrei un\'offerta per la connessione della mia azienda.',
   // Assistenza: orari della sede e impegno di presa in carico.
-  // TODO: inserire gli orari reali della sede (es. 'lun–ven 9:00–13:00 e 14:00–18:30'). Se vuoto, non vengono mostrati.
-  orari: '',
+  // Orari della sede (dic 2026). Se vuoto, non vengono mostrati.
+  orari: 'lun–ven 9:00–13:00 e 15:00–19:00, sab 9:00–13:00',
   presaInCarico: 'in giornata',
   // Dati societari (registro imprese). Obbligatori sul sito per una S.r.l.
   vat: '03981970126',
